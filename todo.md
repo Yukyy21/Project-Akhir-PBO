@@ -11,10 +11,10 @@ Status berdasarkan berkas yang ada. Tandai selesai hanya setelah implementasi da
 
 ## Prioritas 2: logika bisnis dan laporan
 
-- [ ] Buat `finsmart/services/period_strategy.py` (harian, bulanan, tahunan, total) dengan rentang `[awal, akhir)`.
-- [ ] Buat `finsmart/services/periodic_summary.py` dan `finsmart/services/report_manager.py` untuk ringkasan harian, bulanan, tahunan, dan net worth.
-- [ ] Buat `finsmart/services/budget_engine.py` untuk peringatan 80% dan 100% setelah pengeluaran tercatat.
-- [ ] Tambahkan tes laporan untuk data kosong, batas tengah malam/bulan/tahun, tahun kabisat, dan 10.000 transaksi.
+- [x] Buat `finsmart/services/period_strategy.py` (harian, bulanan, tahunan, total) dengan rentang `[awal, akhir)`.
+- [x] Buat `finsmart/services/periodic_summary.py` dan `finsmart/services/report_manager.py` untuk ringkasan harian, bulanan, tahunan, dan net worth.
+- [x] Buat `finsmart/services/budget_engine.py` untuk peringatan 80% dan 100% setelah pengeluaran tercatat.
+- [x] Tambahkan tes laporan untuk data kosong, batas tengah malam/bulan/tahun, tahun kabisat, dan 10.000 transaksi.
 
 ## Prioritas 3: SQLite dan transaksi atomik
 

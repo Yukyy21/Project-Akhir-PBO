@@ -13,6 +13,8 @@ from finsmart.domain.account import CashAccount
 from finsmart.domain.category import Category
 from finsmart.persistence.account_repository import AccountRepository
 from finsmart.persistence.category_repository import CategoryRepository
+from finsmart.services.setup_service import SetupService
+from finsmart.ui.setup_dialog import AccountDialog, CategoryDialog
 
 
 def test_aplikasi_memiliki_tiga_layar_dan_form_mencatat_uc03(
@@ -49,5 +51,42 @@ def test_aplikasi_memiliki_tiga_layar_dan_form_mencatat_uc03(
         )
         == 1
     )
+    runtime.database.close()
+    app.processEvents()
+
+
+def test_pengguna_baru_membuat_akun_dan_kategori(tmp_path, monkeypatch) -> None:
+    app = QApplication.instance() or QApplication([])
+    runtime = create_application([], str(tmp_path / "baru.sqlite"))
+    accounts = AccountRepository(runtime.database)
+    categories = CategoryRepository(runtime.database)
+    setup = SetupService(accounts, categories)
+    tabs = runtime.window.centralWidget()
+    form = tabs.widget(1)
+    dashboard = tabs.widget(0)
+    errors = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *_args: errors.append("error"))
+    account = AccountDialog(setup)
+    account.saved.connect(form.refresh_choices)
+    account.saved.connect(dashboard.refresh)
+    account.name.setText("Dompet")
+    account.balance.setText("-1")
+    account.save()
+    assert errors == ["error"]
+    assert accounts.list_all() == []
+    account.balance.setText("20000")
+    account.save()
+    category = CategoryDialog(setup)
+    category.saved.connect(form.refresh_choices)
+    category.name.setText("Makanan")
+    category.save()
+    assert form.account_box.currentText() == "Dompet"
+    assert form.category_box.findText("Makanan") >= 0
+    assert "20,000" in dashboard.net_worth_label.text()
+    monkeypatch.setattr(QMessageBox, "information", lambda *_args: None)
+    form.items_table.item(0, 0).setText("Nasi")
+    form.items_table.item(0, 2).setText("5000")
+    form.save_transaction()
+    assert accounts.list_all()[0].balance == 15000
     runtime.database.close()
     app.processEvents()

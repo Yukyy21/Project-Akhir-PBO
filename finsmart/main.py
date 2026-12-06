@@ -7,12 +7,12 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from finsmart.app import create_application
+from finsmart.app import run_application
 
 
 def main() -> int:
     """Menjalankan aplikasi desktop."""
-    return create_application().run()
+    return run_application()
 
 
 if __name__ == "__main__":

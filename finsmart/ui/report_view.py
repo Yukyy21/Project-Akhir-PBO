@@ -9,6 +9,7 @@ from matplotlib.figure import Figure
 from PySide6.QtWidgets import (
     QComboBox,
     QDateEdit,
+    QFormLayout,
     QLabel,
     QMessageBox,
     QPushButton,
@@ -51,11 +52,24 @@ class ReportView(QWidget):
         self.figure = Figure(figsize=(7, 3))
         self.canvas = FigureCanvasQTAgg(self.figure)
         show_button = QPushButton("Tampilkan laporan")
+        show_button.setObjectName("primaryButton")
         show_button.clicked.connect(self.refresh)
         layout = QVBoxLayout(self)
-        layout.addWidget(self.period_box)
-        layout.addWidget(self.date_input)
-        layout.addWidget(self.year_input)
+        layout.setContentsMargins(32, 24, 32, 28)
+        layout.setSpacing(14)
+        title = QLabel("Laporan keuangan")
+        title.setObjectName("pageTitle")
+        subtitle = QLabel("Pilih periode untuk melihat ringkasan dan tren pengeluaran.")
+        subtitle.setObjectName("pageSubtitle")
+        subtitle.setWordWrap(True)
+        layout.addWidget(title)
+        layout.addWidget(subtitle)
+        filters = QFormLayout()
+        filters.setSpacing(10)
+        filters.addRow("Periode", self.period_box)
+        filters.addRow("Tanggal / bulan", self.date_input)
+        filters.addRow("Tahun", self.year_input)
+        layout.addLayout(filters)
         layout.addWidget(show_button)
         layout.addWidget(self.summary_label)
         layout.addWidget(self.canvas)
@@ -104,6 +118,15 @@ class ReportView(QWidget):
                 )
             axis.set_title("Tren pengeluaran")
             axis.set_ylabel("Rupiah")
+            if not summary.by_day and not summary.by_month:
+                axis.text(
+                    0.5,
+                    0.5,
+                    "Belum ada data tren untuk periode ini.",
+                    ha="center",
+                    va="center",
+                    transform=axis.transAxes,
+                )
             axis.legend() if summary.by_day or summary.by_month else None
             self.canvas.draw()
         except FinSmartError as exc:

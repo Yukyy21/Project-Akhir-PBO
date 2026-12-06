@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QFormLayout,
     QHBoxLayout,
+    QHeaderView,
     QLabel,
     QLineEdit,
     QMessageBox,
@@ -55,8 +56,14 @@ class TransactionForm(QWidget):
         self.items_table.setHorizontalHeaderLabels(
             ("Nama item", "Kuantitas", "Harga satuan", "Tipe")
         )
+        self.items_table.setAlternatingRowColors(True)
+        self.items_table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.Stretch
+        )
         self.total_label = QLabel("Total: Rp0")
+        self.total_label.setObjectName("totalLabel")
         form = QFormLayout()
+        form.setSpacing(10)
         form.addRow("Akun", self.account_box)
         form.addRow("Kategori", self.category_box)
         form.addRow("Pedagang", self.merchant_input)
@@ -65,11 +72,22 @@ class TransactionForm(QWidget):
         add_button = QPushButton("Tambah item")
         add_button.clicked.connect(self.add_item_row)
         save_button = QPushButton("Simpan pengeluaran")
+        save_button.setObjectName("primaryButton")
         save_button.clicked.connect(self.save_transaction)
         buttons.addWidget(add_button)
         buttons.addWidget(save_button)
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(32, 24, 32, 28)
+        layout.setSpacing(14)
+        title = QLabel("Pengeluaran")
+        title.setObjectName("pageTitle")
+        subtitle = QLabel("Catat pembelian berdasarkan item dan akun yang digunakan.")
+        subtitle.setObjectName("pageSubtitle")
+        subtitle.setWordWrap(True)
+        layout.addWidget(title)
+        layout.addWidget(subtitle)
         layout.addLayout(form)
+        layout.addWidget(QLabel("Rincian item"))
         layout.addWidget(self.items_table)
         layout.addWidget(self.total_label)
         layout.addLayout(buttons)

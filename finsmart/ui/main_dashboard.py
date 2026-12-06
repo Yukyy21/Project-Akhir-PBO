@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QLabel, QScrollArea, QVBoxLayout, QWidget
 
 from finsmart.domain.enums import BudgetStatus
 from finsmart.persistence.account_repository import AccountRepository
@@ -23,11 +23,70 @@ class MainDashboard(QWidget):
         self.account_list = QLabel()
         self.alert_list = QLabel()
         self.alert_list.setWordWrap(True)
-        layout = QVBoxLayout(self)
-        layout.addWidget(QLabel("Dashboard FinSmart"))
-        layout.addWidget(self.net_worth_label)
-        layout.addWidget(self.account_list)
-        layout.addWidget(self.alert_list)
+        self.setObjectName("dashboard")
+        self.setStyleSheet("""
+            QWidget#dashboard { background: #f3f5f2; color: #1d302a; }
+            QWidget#content { background: #f3f5f2; }
+            QLabel { background: transparent; color: #1d302a; }
+            QLabel#title { font-size: 25px; font-weight: 700; }
+            QLabel#subtitle { color: #50635b; font-size: 13px; }
+            QFrame#summary { background: #23483a; border-radius: 12px; }
+            QFrame#summary QLabel { color: #ffffff; }
+            QLabel#summaryCaption { font-size: 13px; }
+            QLabel#netWorth { font-size: 30px; font-weight: 700; }
+            QFrame#section { background: #ffffff; border: 1px solid #dbe3dd;
+                             border-radius: 10px; }
+            QLabel#sectionTitle { font-size: 16px; font-weight: 700; }
+            QLabel#sectionBody { font-size: 14px; }
+        """)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        outer.addWidget(scroll)
+        content = QWidget()
+        content.setObjectName("content")
+        scroll.setWidget(content)
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(32, 28, 32, 32)
+        layout.setSpacing(16)
+        title = QLabel("Dashboard")
+        title.setObjectName("title")
+        subtitle = QLabel("Ringkasan keuangan dan anggaran Anda")
+        subtitle.setObjectName("subtitle")
+        layout.addWidget(title)
+        layout.addWidget(subtitle)
+
+        summary_card = QFrame()
+        summary_card.setObjectName("summary")
+        summary_layout = QVBoxLayout(summary_card)
+        summary_layout.setContentsMargins(24, 20, 24, 22)
+        caption = QLabel("Total kekayaan bersih")
+        caption.setObjectName("summaryCaption")
+        self.net_worth_label.setObjectName("netWorth")
+        self.net_worth_label.setWordWrap(True)
+        summary_layout.addWidget(caption)
+        summary_layout.addWidget(self.net_worth_label)
+        layout.addWidget(summary_card)
+
+        self.account_list.setWordWrap(True)
+        self.account_list.setObjectName("sectionBody")
+        self.alert_list.setObjectName("sectionBody")
+        for heading, body in (
+            ("Akun", self.account_list),
+            ("Status anggaran", self.alert_list),
+        ):
+            section = QFrame()
+            section.setObjectName("section")
+            section_layout = QVBoxLayout(section)
+            section_layout.setContentsMargins(24, 20, 24, 20)
+            section_layout.setSpacing(12)
+            section_title = QLabel(heading)
+            section_title.setObjectName("sectionTitle")
+            section_layout.addWidget(section_title)
+            section_layout.addWidget(body)
+            layout.addWidget(section)
         layout.addStretch()
         self.refresh()
 
@@ -35,7 +94,7 @@ class MainDashboard(QWidget):
         """Memuat ulang saldo dan status anggaran."""
         accounts = self.accounts.list_all()
         summary = FinancialReportManager(accounts=accounts).get_total_net_worth()
-        self.net_worth_label.setText(f"Net worth: Rp{summary:,.0f}")
+        self.net_worth_label.setText(f"Rp{summary:,.0f}")
         self.account_list.setText(
             "\n".join(account.get_account_details() for account in accounts)
             or "Belum ada akun."

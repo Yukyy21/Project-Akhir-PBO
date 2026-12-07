@@ -11,7 +11,7 @@ FinSmart adalah aplikasi desktop pengelolaan keuangan personal berbasis Python. 
 - Pencatatan pengeluaran berdasarkan item, dengan saldo dan total yang diperbarui setelah transaksi disimpan.
 - Dashboard yang menampilkan kekayaan bersih, daftar akun, dan status anggaran.
 - Laporan harian, bulanan, tahunan, dan keseluruhan beserta grafik tren yang tersedia.
-- Komponen ekspor laporan CSV dan PDF.
+- Ekspor laporan periode terpilih ke CSV dan PDF melalui layar laporan.
 
 ## Kebutuhan
 
@@ -37,6 +37,8 @@ Jika virtual environment sudah tersedia, jalankan perintah instalasi dependensi 
 3. Pilih **Kelola → Tambah akun keuangan**, isi nama dan saldo awal, lalu simpan. Tambahkan kategori melalui menu **Kelola** jika diperlukan.
 4. Buka tab **Pengeluaran** untuk mencatat transaksi, atau **Laporan** untuk melihat ringkasan.
 5. Admin dapat membuka **Kelola pengguna** untuk mengubah role atau mengarsipkan dan memulihkan pengguna. Pengguna yang dipulihkan kembali memiliki role `user`.
+
+Untuk mengatur anggaran, pilih **Kelola → Atur anggaran**, lalu pilih kategori dan isi batas bulanan. Pemakaian anggaran direset secara manual melalui tombol **Reset pemakaian** pada awal periode baru; reset tidak menghapus transaksi. Anggaran baru mulai mencatat pemakaian dari transaksi berikutnya. Pada tab **Laporan**, pilih periode lalu gunakan **Ekspor CSV** atau **Ekspor PDF**. Pilih nama berkas yang belum ada.
 
 Data disimpan secara lokal dalam berkas SQLite di direktori kerja saat aplikasi dijalankan. Data keuangan lama pada `finsmart.sqlite3` digunakan oleh pengguna pertama yang mendaftar. Pengarsipan menonaktifkan akses pengguna tanpa menghapus database keuangannya. Login ini memisahkan penggunaan dalam aplikasi; berkas database lokal tidak dienkripsi.
 

@@ -27,7 +27,7 @@ from finsmart.services.transaction_recording_service import TransactionRecording
 from finsmart.ui.main_dashboard import MainDashboard
 from finsmart.ui.login import LoginDialog
 from finsmart.ui.report_view import ReportView
-from finsmart.ui.setup_dialog import AccountDialog, CategoryDialog
+from finsmart.ui.setup_dialog import AccountDialog, BudgetDialog, CategoryDialog
 from finsmart.ui.transaction_form import TransactionForm
 from finsmart.ui.user_management import UserManagementDialog
 from finsmart.ui.theme import STYLESHEET
@@ -70,7 +70,7 @@ def create_application(
     dashboard = MainDashboard(accounts, budgets)
     transaction_form = TransactionForm(accounts, categories, budgets, recorder)
     reports = ReportView(accounts, transactions)
-    setup = SetupService(accounts, categories)
+    setup = SetupService(accounts, categories, budgets)
 
     def open_account_dialog() -> None:
         dialog = AccountDialog(setup)
@@ -84,9 +84,15 @@ def create_application(
         dialog.saved.connect(transaction_form.refresh_choices)
         dialog.exec()
 
+    def open_budget_dialog() -> None:
+        dialog = BudgetDialog(setup)
+        dialog.saved.connect(dashboard.refresh)
+        dialog.exec()
+
     menu = window.menuBar().addMenu("Kelola")
     menu.addAction("Tambah akun keuangan", open_account_dialog)
     menu.addAction("Tambah kategori", open_category_dialog)
+    menu.addAction("Atur anggaran", open_budget_dialog)
     transaction_form.transaction_saved.connect(dashboard.refresh)
     transaction_form.transaction_saved.connect(reports.refresh)
     tabs.addTab(dashboard, "Dashboard")

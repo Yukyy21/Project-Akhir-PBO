@@ -14,7 +14,7 @@ from finsmart.domain.category import Category
 from finsmart.persistence.account_repository import AccountRepository
 from finsmart.persistence.category_repository import CategoryRepository
 from finsmart.services.setup_service import SetupService
-from finsmart.ui.setup_dialog import AccountDialog, CategoryDialog
+from finsmart.ui.setup_dialog import AccountDialog, BudgetDialog, CategoryDialog
 
 
 def test_aplikasi_memiliki_tiga_layar_dan_form_mencatat_uc03(
@@ -88,5 +88,59 @@ def test_pengguna_baru_membuat_akun_dan_kategori(tmp_path, monkeypatch) -> None:
     form.items_table.item(0, 2).setText("5000")
     form.save_transaction()
     assert accounts.list_all()[0].balance == 15000
+    runtime.database.close()
+    app.processEvents()
+
+
+def test_pengaturan_anggaran_dan_ekspor_laporan(tmp_path, monkeypatch) -> None:
+    from PySide6.QtCore import QDate
+    from PySide6.QtWidgets import QFileDialog
+
+    app = QApplication.instance() or QApplication([])
+    runtime = create_application([], str(tmp_path / "laporan.sqlite"))
+    categories = CategoryRepository(runtime.database)
+    categories.add(Category("food", "Makanan"))
+    setup = SetupService(AccountRepository(runtime.database), categories)
+    dialog = BudgetDialog(setup)
+    warnings = []
+    monkeypatch.setattr(
+        QMessageBox, "warning", lambda *_args: warnings.append(_args[-1])
+    )
+    monkeypatch.setattr(QMessageBox, "information", lambda *_args: None)
+    dialog.limit.setText("0")
+    dialog.save()
+    assert warnings
+    dialog.limit.setText("10000")
+    dialog.save()
+    budget = setup.budgets.get_by_category("food")
+    budget.record_expense(8000)
+    setup.budgets.update(budget)
+    dialog.limit.setText("20000")
+    dialog.save()
+    assert setup.budgets.get_by_category("food").current_expense == 8000
+    monkeypatch.setattr(
+        QMessageBox, "question", lambda *_args: QMessageBox.StandardButton.Yes
+    )
+    dialog.reset()
+    assert setup.budgets.get_by_category("food").current_expense == 0
+
+    report = runtime.window.centralWidget().widget(2)
+    report.period_box.setCurrentText("Bulanan")
+    report.date_input.setDate(QDate(2026, 4, 1))
+    csv_path = tmp_path / "report.csv"
+    monkeypatch.setattr(
+        QFileDialog, "getSaveFileName", lambda *_args, **_kwargs: (str(csv_path), "")
+    )
+    report.export_report("csv")
+    assert "Bulanan 04/2026" in csv_path.read_text(encoding="utf-8-sig")
+    original = csv_path.read_bytes()
+    report.export_report("csv")
+    assert csv_path.read_bytes() == original
+    pdf_path = tmp_path / "report.pdf"
+    monkeypatch.setattr(
+        QFileDialog, "getSaveFileName", lambda *_args, **_kwargs: (str(pdf_path), "")
+    )
+    report.export_report("pdf")
+    assert pdf_path.read_bytes().startswith(b"%PDF")
     runtime.database.close()
     app.processEvents()
